@@ -14,13 +14,17 @@
 <canvas id='game'></canvas>
 <script type="module">
   import { createTrayState, setTargetTilt, updateTrayState, catchFallingCup, resetTray } from './src/tray-rules.js';
+  import { createDeliveryState, updateDeliveryState, resetDeliveryState } from './src/delivery-rules.js';
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1;
   let lastTime = 0;
+  let win = false;
+  let audioCtx = null;
 
   const trayState = createTrayState();
+  const deliveryState = createDeliveryState();
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -34,6 +38,47 @@
   }
   resize();
   window.addEventListener('resize', resize);
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, startDelay, duration, type = 'sine', volume = 0.2) {
+    ensureAudio();
+    const start = audioCtx.currentTime + startDelay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.05);
+  }
+
+  function playCatchBlip() {
+    playTone(600, 0, 0.15, 'sine', 0.25);
+    playTone(900, 0.06, 0.15, 'sine', 0.2);
+  }
+
+  function playSpillBonk() {
+    playTone(180, 0, 0.2, 'triangle', 0.3);
+    playTone(120, 0.08, 0.25, 'square', 0.2);
+  }
+
+  function playWinChime() {
+    playTone(660, 0, 0.3, 'sine', 0.25);
+    playTone(880, 0.18, 0.3, 'sine', 0.25);
+    playTone(1100, 0.36, 0.5, 'sine', 0.25);
+  }
 
   let pointerTiltValue = 0;
   const keys = { left: false, right: false };
@@ -50,7 +95,11 @@
     const k = e.key.toLowerCase();
     if (k === 'arrowleft' || k === 'a') { keys.left = true; e.preventDefault(); }
     if (k === 'arrowright' || k === 'd') { keys.right = true; e.preventDefault(); }
-    if (k === ' ') { e.preventDefault(); }
+    if (k === ' ') {
+      e.preventDefault();
+      const result = catchFallingCup(trayState, 0);
+      if (result.caught) playCatchBlip();
+    }
     updateTarget();
   });
 
@@ -69,6 +118,8 @@
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     pointerTilt(e.clientX);
+    const catchResult = catchFallingCup(trayState, 0);
+    if (catchResult.caught) playCatchBlip();
   });
 
   canvas.addEventListener('pointermove', (e) => {
@@ -220,6 +271,32 @@
     ctx.restore();
   }
 
+  function drawTeaTable() {
+    const tableX = W * 0.88;
+    const tableY = H * 0.55;
+
+    // tabletop
+    ctx.fillStyle = '#8b6f4e';
+    ctx.fillRect(tableX - 60, tableY, 120, 12);
+    ctx.strokeStyle = '#d7c39a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tableX - 60, tableY, 120, 12);
+
+    // legs
+    ctx.fillStyle = '#5e4a32';
+    ctx.fillRect(tableX - 50, tableY + 12, 10, H - tableY - 12);
+    ctx.fillRect(tableX + 40, tableY + 12, 10, H - tableY - 12);
+
+    // decorative saucer on table
+    ctx.fillStyle = '#e8e1ce';
+    ctx.beginPath();
+    ctx.ellipse(tableX, tableY + 2, 18, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#c9bea2';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
   function drawBackground() {
     ctx.fillStyle = '#171b28';
     ctx.fillRect(0, 0, W, H);
@@ -242,11 +319,25 @@
   function loop(timestamp) {
     const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
     lastTime = timestamp;
-    updateTrayState(trayState, dt);
+    const events = updateTrayState(trayState, dt);
+
+    for (const event of events) {
+      if (event.type === 'spilled') playSpillBonk();
+    }
+
+    const previousWin = deliveryState.won;
+    updateDeliveryState(deliveryState, dt, trayState.cups);
+    if (deliveryState.won && !previousWin) {
+      playWinChime();
+      resetTray(trayState);
+    }
+    win = deliveryState.won;
 
     const t = timestamp / 1000;
     drawBackground();
-    const cx = W * 0.5;
+    drawTeaTable();
+
+    const cx = W * (0.15 + deliveryState.progress * 0.65);
     const baseY = H * 0.62;
     const bob = Math.sin(t * 2.3) * 8;
     const bodyY = baseY + bob;
@@ -255,6 +346,13 @@
     drawArms(cx, baseY, t, trayY);
     drawGerald(cx, baseY, t);
     drawTrayAndCup(cx, trayY, t);
+
+    if (win) {
+      ctx.fillStyle = '#fff3e6';
+      ctx.font = 'bold 28px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Tea Delivered!', W / 2, 60);
+    }
 
     requestAnimationFrame(loop);
   }
