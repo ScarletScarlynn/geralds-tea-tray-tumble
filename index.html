@@ -1,0 +1,573 @@
+<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<html lang='en'>
+<head><script type="importmap">{"imports":{"project:src/delivery-rules.js":"data:text/javascript;base64,J3VzZSBzdHJpY3QnOwoKZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZURlbGl2ZXJ5U3RhdGUoeyB0cmF2ZWxUaW1lID0gMjUgfSA9IHt9KSB7CiAgcmV0dXJuIHsKICAgIHByb2dyZXNzOiAwLAogICAgdHJhdmVsVGltZSwKICAgIHdvbjogZmFsc2UsCiAgfTsKfQoKZXhwb3J0IGZ1bmN0aW9uIHVwZGF0ZURlbGl2ZXJ5U3RhdGUoc3RhdGUsIGR0LCBjdXBzKSB7CiAgaWYgKHN0YXRlLndvbikgcmV0dXJuIHN0YXRlOwogIHN0YXRlLnByb2dyZXNzID0gTWF0aC5taW4oMSwgc3RhdGUucHJvZ3Jlc3MgKyBkdCAvIHN0YXRlLnRyYXZlbFRpbWUpOwogIGlmIChzdGF0ZS5wcm9ncmVzcyA+PSAxICYmIGN1cHMuc29tZShjID0+IGMuc3RhdHVzID09PSAnb25UcmF5JykpIHsKICAgIHN0YXRlLndvbiA9IHRydWU7CiAgfQogIHJldHVybiBzdGF0ZTsKfQoKZXhwb3J0IGZ1bmN0aW9uIHJlc2V0RGVsaXZlcnlTdGF0ZShzdGF0ZSkgewogIHN0YXRlLnByb2dyZXNzID0gMDsKICBzdGF0ZS53b24gPSBmYWxzZTsKfQo=","project:src/jar-rules.js":"data:text/javascript;base64,J3VzZSBzdHJpY3QnOwoKZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZUphclN0YXRlKHsgbWF4RW50cmllcyA9IDIwIH0gPSB7fSkgewogIHJldHVybiB7CiAgICBlbnRyaWVzOiBbXSwKICAgIG1heEVudHJpZXMsCiAgfTsKfQoKZXhwb3J0IGZ1bmN0aW9uIGFkZEVudHJ5KGphciwgdHlwZSwgbWVzc2FnZSkgewogIGlmICghamFyIHx8IHR5cGVvZiB0eXBlICE9PSAnc3RyaW5nJyB8fCB0eXBlb2YgbWVzc2FnZSAhPT0gJ3N0cmluZycpIHsKICAgIHRocm93IG5ldyBFcnJvcignYWRkRW50cnkgcmVxdWlyZXMgYSBqYXIgc3RhdGUsIHR5cGUsIGFuZCBtZXNzYWdlJyk7CiAgfQogIGphci5lbnRyaWVzLnB1c2goeyB0eXBlLCBtZXNzYWdlIH0pOwogIGlmIChqYXIuZW50cmllcy5sZW5ndGggPiBqYXIubWF4RW50cmllcykgewogICAgamFyLmVudHJpZXMuc2hpZnQoKTsKICB9CiAgcmV0dXJuIGphcjsKfQoKZXhwb3J0IGZ1bmN0aW9uIGdldFNpbGxpZXN0RW50cmllcyhqYXIsIGNvdW50ID0gMykgewogIGNvbnN0IHNjb3JlcyA9IHsKICAgIHNwaWxsOiAzLAogICAgZmFsbDogMiwKICAgIGNhdGNoOiAyLAogICAgd2luOiAxLAogICAgcmVzdGFydDogMCwKICB9OwogIGNvbnN0IHNvcnRlZCA9IFsuLi5qYXIuZW50cmllc10uc29ydCgoYSwgYikgPT4gewogICAgY29uc3Qgc2NvcmVBID0gc2NvcmVzW2EudHlwZV0gfHwgMDsKICAgIGNvbnN0IHNjb3JlQiA9IHNjb3Jlc1tiLnR5cGVdIHx8IDA7CiAgICByZXR1cm4gc2NvcmVCIC0gc2NvcmVBOwogIH0pOwogIHJldHVybiBzb3J0ZWQuc2xpY2UoMCwgY291bnQpOwp9Cg==","project:src/jar.js":"data:text/javascript;base64,J3VzZSBzdHJpY3QnOwoKZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZUphclN0b3JlKHN0b3JhZ2UpIHsKICBjb25zdCBTVE9SQUdFX0tFWSA9ICdnZXJhbGQtam9pbnQtamFyLXYxJzsKICBjb25zdCB0b2RheSA9ICgpID0+IG5ldyBEYXRlKCkudG9EYXRlU3RyaW5nKCk7CgogIGZ1bmN0aW9uIGxvYWQoKSB7CiAgICB0cnkgewogICAgICBjb25zdCByYXcgPSBzdG9yYWdlLmdldEl0ZW0oU1RPUkFHRV9LRVkpOwogICAgICBpZiAoIXJhdykgcmV0dXJuIFtdOwogICAgICBjb25zdCBkYXRhID0gSlNPTi5wYXJzZShyYXcpOwogICAgICBpZiAoZGF0YS5kYXRlICE9PSB0b2RheSgpKSB7CiAgICAgICAgc3RvcmFnZS5yZW1vdmVJdGVtKFNUT1JBR0VfS0VZKTsKICAgICAgICByZXR1cm4gW107CiAgICAgIH0KICAgICAgcmV0dXJuIGRhdGEuZW50cmllcyB8fCBbXTsKICAgIH0gY2F0Y2ggewogICAgICByZXR1cm4gW107CiAgICB9CiAgfQoKICBmdW5jdGlvbiBzYXZlKGVudHJpZXMpIHsKICAgIHN0b3JhZ2Uuc2V0SXRlbShTVE9SQUdFX0tFWSwgSlNPTi5zdHJpbmdpZnkoeyBkYXRlOiB0b2RheSgpLCBlbnRyaWVzIH0pKTsKICB9CgogIHJldHVybiB7CiAgICBsb2FkLAogICAgYWRkKHsgdHlwZSwgdGV4dCB9KSB7CiAgICAgIGNvbnN0IGVudHJpZXMgPSBsb2FkKCk7CiAgICAgIGVudHJpZXMucHVzaCh7IHR5cGUsIHRleHQgfSk7CiAgICAgIGlmIChlbnRyaWVzLmxlbmd0aCA+IDIwKSBlbnRyaWVzLnNoaWZ0KCk7CiAgICAgIHNhdmUoZW50cmllcyk7CiAgICAgIHJldHVybiBlbnRyaWVzOwogICAgfSwKICAgIGNsZWFyKCkgewogICAgICBzdG9yYWdlLnJlbW92ZUl0ZW0oU1RPUkFHRV9LRVkpOwogICAgfQogIH07Cn0K","project:src/tray-rules.js":"data:text/javascript;base64,J3VzZSBzdHJpY3QnOwoKZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZVRyYXlTdGF0ZSh7IGN1cENvdW50ID0gMSwgdHJheUhhbGZXaWR0aCA9IDcwLCBjYXRjaFdpbmRvdyA9IDAuNiwgdGlsdFJlc3BvbnNlID0gNiwgc2xpZGVBY2NlbCA9IDQwLCBmcmljdGlvbiA9IDIuNSB9ID0ge30pIHsKICByZXR1cm4gewogICAgdGlsdDogMCwKICAgIHRhcmdldFRpbHQ6IDAsCiAgICBjdXBzOiBBcnJheS5mcm9tKHsgbGVuZ3RoOiBjdXBDb3VudCB9LCAoXywgaSkgPT4gKHsKICAgICAgaWQ6IGksCiAgICAgIHg6IDAsCiAgICAgIHk6IDAsCiAgICAgIHZ4OiAwLAogICAgICBzdGF0dXM6ICdvblRyYXknLAogICAgICBmYWxsVGltZXI6IDAsCiAgICB9KSksCiAgICBjYXRjaGVzOiAwLAogICAgc3BpbGxzOiAwLAogICAgY2F0Y2hXaW5kb3csCiAgICB0cmF5SGFsZldpZHRoLAogICAgdGlsdFJlc3BvbnNlLAogICAgc2xpZGVBY2NlbCwKICAgIGZyaWN0aW9uLAogIH07Cn0KCmV4cG9ydCBmdW5jdGlvbiBzZXRUYXJnZXRUaWx0KHN0YXRlLCB2YWx1ZSkgewogIHN0YXRlLnRhcmdldFRpbHQgPSBNYXRoLm1heCgtMSwgTWF0aC5taW4oMSwgdmFsdWUpKTsKfQoKZXhwb3J0IGZ1bmN0aW9uIHVwZGF0ZVRyYXlTdGF0ZShzdGF0ZSwgZHQpIHsKICBjb25zdCBzYWZlRHQgPSBNYXRoLm1pbihkdCwgMC4wNSk7CiAgY29uc3QgZXZlbnRzID0gW107CgogIGNvbnN0IGFscGhhID0gMSAtIE1hdGguZXhwKC1zdGF0ZS50aWx0UmVzcG9uc2UgKiBzYWZlRHQpOwogIHN0YXRlLnRpbHQgKz0gKHN0YXRlLnRhcmdldFRpbHQgLSBzdGF0ZS50aWx0KSAqIGFscGhhOwoKICBmb3IgKGNvbnN0IGN1cCBvZiBzdGF0ZS5jdXBzKSB7CiAgICBpZiAoY3VwLnN0YXR1cyA9PT0gJ29uVHJheScpIHsKICAgICAgY3VwLnZ4ICs9IHN0YXRlLnRpbHQgKiBzdGF0ZS5zbGlkZUFjY2VsICogc2FmZUR0OwogICAgICBjdXAudnggKj0gTWF0aC5leHAoLXN0YXRlLmZyaWN0aW9uICogc2FmZUR0KTsKICAgICAgY3VwLnggKz0gY3VwLnZ4ICogc2FmZUR0OwoKICAgICAgaWYgKE1hdGguYWJzKGN1cC54KSA+IHN0YXRlLnRyYXlIYWxmV2lkdGgpIHsKICAgICAgICBjdXAuc3RhdHVzID0gJ2ZhbGxpbmcnOwogICAgICAgIGN1cC5mYWxsVGltZXIgPSAwOwogICAgICAgIGN1cC52eCA9IHN0YXRlLnRpbHQgKiA1MDsKICAgICAgICBldmVudHMucHVzaCh7IHR5cGU6ICdmZWxsJywgY3VwSWQ6IGN1cC5pZCB9KTsKICAgICAgfQogICAgfSBlbHNlIGlmIChjdXAuc3RhdHVzID09PSAnZmFsbGluZycpIHsKICAgICAgY3VwLmZhbGxUaW1lciArPSBzYWZlRHQ7CiAgICAgIGlmIChjdXAuZmFsbFRpbWVyID4gMS4yKSB7CiAgICAgICAgY3VwLnN0YXR1cyA9ICdzcGlsbGVkJzsKICAgICAgICBzdGF0ZS5zcGlsbHMgKz0gMTsKICAgICAgICBldmVudHMucHVzaCh7IHR5cGU6ICdzcGlsbGVkJywgY3VwSWQ6IGN1cC5pZCB9KTsKICAgICAgfQogICAgfQogIH0KCiAgcmV0dXJuIGV2ZW50czsKfQoKZXhwb3J0IGZ1bmN0aW9uIGNhdGNoRmFsbGluZ0N1cChzdGF0ZSwgY3VwSWQpIHsKICBjb25zdCBjdXAgPSBzdGF0ZS5jdXBzLmZpbmQoYyA9PiBjLmlkID09PSBjdXBJZCk7CiAgaWYgKCFjdXAgfHwgY3VwLnN0YXR1cyAhPT0gJ2ZhbGxpbmcnKSByZXR1cm4geyBjYXVnaHQ6IGZhbHNlIH07CiAgaWYgKGN1cC5mYWxsVGltZXIgPD0gc3RhdGUuY2F0Y2hXaW5kb3cpIHsKICAgIGN1cC5zdGF0dXMgPSAnb25UcmF5JzsKICAgIGN1cC54ID0gMDsKICAgIGN1cC55ID0gMDsKICAgIGN1cC52eCA9IDA7CiAgICBzdGF0ZS5jYXRjaGVzICs9IDE7CiAgICByZXR1cm4geyBjYXVnaHQ6IHRydWUsIGN1cElkIH07CiAgfQogIHJldHVybiB7IGNhdWdodDogZmFsc2UgfTsKfQoKZXhwb3J0IGZ1bmN0aW9uIHJlc2V0VHJheShzdGF0ZSkgewogIHN0YXRlLnRpbHQgPSAwOwogIHN0YXRlLnRhcmdldFRpbHQgPSAwOwogIGZvciAoY29uc3QgY3VwIG9mIHN0YXRlLmN1cHMpIHsKICAgIGN1cC54ID0gMDsKICAgIGN1cC55ID0gMDsKICAgIGN1cC52eCA9IDA7CiAgICBjdXAuc3RhdHVzID0gJ29uVHJheSc7CiAgICBjdXAuZmFsbFRpbWVyID0gMDsKICB9Cn0K"}}</script>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, user-scalable=no'>
+<title>Gerald's Tea-Tray Tumble</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#171b28; touch-action:none; user-select:none; -webkit-user-select:none; overscroll-behavior:none; }
+  canvas { display:block; position:fixed; inset:0; width:100%; height:100%; cursor:pointer; }
+  #jar-panel {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    width: 240px;
+    max-height: 45vh;
+    background: rgba(23, 27, 40, 0.92);
+    border: 1px solid rgba(166, 184, 216, 0.35);
+    border-radius: 10px;
+    padding: 10px;
+    color: #e8e1ce;
+    font: 13px/1.4 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 10;
+    pointer-events: auto;
+  }
+  #jar-panel h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #a6b8d8;
+    margin: 0 0 4px;
+  }
+  #jar-list {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  #jar-list li {
+    margin: 0 0 6px;
+    padding: 5px 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  #jar-list .catch { border-left: 3px solid #7fd4a8; }
+  #jar-list .spill { border-left: 3px solid #e58d8d; }
+  #jar-list .restart { border-left: 3px solid #d9b36c; }
+  #clear-jar {
+    background: #3f4a61;
+    color: #e8e1ce;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+  #clear-jar:hover { background: #556784; }
+</style>
+</head>
+<body>
+<canvas id='game'></canvas>
+<div id='jar-panel'>
+  <h2>Joint Jar</h2>
+  <ul id='jar-list'></ul>
+  <button id='clear-jar'>Clear today's jar</button>
+</div>
+<script type="module">
+  import { createTrayState, setTargetTilt, updateTrayState, catchFallingCup, resetTray } from 'project:src/tray-rules.js';
+  import { createDeliveryState, updateDeliveryState, resetDeliveryState } from 'project:src/delivery-rules.js';
+  import { createJarStore } from 'project:src/jar.js';
+  import { getSilliestEntries } from 'project:src/jar-rules.js';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const jarList = document.getElementById('jar-list');
+  const clearJarButton = document.getElementById('clear-jar');
+  const jar = createJarStore(localStorage);
+  let jarEntries = jar.load();
+
+  let W = 0, H = 0, dpr = 1;
+  let lastTime = 0;
+  let win = false;
+  let lost = false;
+  let audioCtx = null;
+
+  const trayState = createTrayState({ slideAccel: 38, friction: 2.8, tiltResponse: 7 });
+  const deliveryState = createDeliveryState();
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, startDelay, duration, type = 'sine', volume = 0.2) {
+    ensureAudio();
+    const start = audioCtx.currentTime + startDelay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.05);
+  }
+
+  function playCatchBlip() {
+    playTone(600, 0, 0.15, 'sine', 0.25);
+    playTone(900, 0.06, 0.15, 'sine', 0.2);
+  }
+
+  function playSpillBonk() {
+    playTone(180, 0, 0.2, 'triangle', 0.3);
+    playTone(120, 0.08, 0.25, 'square', 0.2);
+  }
+
+  function playWinChime() {
+    playTone(660, 0, 0.3, 'sine', 0.25);
+    playTone(880, 0.18, 0.3, 'sine', 0.25);
+    playTone(1100, 0.36, 0.5, 'sine', 0.25);
+  }
+
+  let pointerTiltValue = 0;
+  const keys = { left: false, right: false };
+
+  function updateTarget() {
+    let keyTilt = 0;
+    if (keys.left) keyTilt -= 0.8;
+    if (keys.right) keyTilt += 0.8;
+    const target = Math.max(-1, Math.min(1, keyTilt + pointerTiltValue));
+    setTargetTilt(trayState, target);
+  }
+
+  function addJarEntry(type, text) {
+    jarEntries = jar.add({ type, text });
+    updateJarPanel();
+  }
+
+  function updateJarPanel() {
+    jarList.innerHTML = jarEntries.map(entry => {
+      const cls = entry.type === 'catch' ? 'catch' : entry.type === 'spill' ? 'spill' : 'restart';
+      return `<li class="${cls}">${entry.text}</li>`;
+    }).join('');
+  }
+
+  function screenTrayPosition() {
+    const cx = W * (0.15 + deliveryState.progress * 0.65);
+    const baseY = H * 0.62;
+    const bob = Math.sin(performance.now() / 1000 * 2.3) * 8;
+    const trayY = baseY + bob - 14;
+    return { cx, trayY };
+  }
+
+  function findFallingCupAt(px, py) {
+    const { cx, trayY } = screenTrayPosition();
+    const catchRadius = 60;
+    for (const cup of trayState.cups) {
+      if (cup.status !== 'falling') continue;
+      const cupScreenX = cx + cup.x;
+      const cupScreenY = trayY + (-12 + cup.fallTimer * 110);
+      const dx = cupScreenX - px;
+      const dy = cupScreenY - py;
+      if (dx * dx + dy * dy <= catchRadius * catchRadius) return cup;
+    }
+    return null;
+  }
+
+  function attemptCatch() {
+    const falling = trayState.cups.find(c => c.status === 'falling');
+    if (!falling) return false;
+    const result = catchFallingCup(trayState, falling.id);
+    if (result.caught) addJarEntry('catch', 'Caught a tumbling cup');
+    return result.caught;
+  }
+
+  function attemptCatchAt(px, py) {
+    const cup = findFallingCupAt(px, py);
+    if (!cup) return false;
+    const result = catchFallingCup(trayState, cup.id);
+    if (result.caught) addJarEntry('catch', 'Caught a tumbling cup');
+    return result.caught;
+  }
+
+  function restartRound() {
+    resetTray(trayState);
+    resetDeliveryState(deliveryState);
+    win = false;
+    lost = false;
+    addJarEntry('restart', 'Restarted the tea run');
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') { keys.left = true; e.preventDefault(); }
+    if (k === 'arrowright' || k === 'd') { keys.right = true; e.preventDefault(); }
+    if (k === ' ') {
+      e.preventDefault();
+      if (attemptCatch()) playCatchBlip();
+    }
+    if (k === 'r') {
+      e.preventDefault();
+      if (win || lost) restartRound();
+    }
+    updateTarget();
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') keys.left = false;
+    if (k === 'arrowright' || k === 'd') keys.right = false;
+    updateTarget();
+  });
+
+  function pointerTilt(x) {
+    pointerTiltValue = Math.max(-1, Math.min(1, (x / W) * 2 - 1));
+    updateTarget();
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    if (win || lost) {
+      restartRound();
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    if (attemptCatchAt(px, py)) {
+      playCatchBlip();
+      pointerTiltValue = 0;
+      updateTarget();
+      return;
+    }
+    pointerTilt(e.clientX);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') e.preventDefault();
+    if (e.pressure > 0 || e.buttons > 0 || e.pointerType === 'touch') {
+      pointerTilt(e.clientX);
+    }
+  });
+
+  canvas.addEventListener('pointerup', () => {
+    pointerTiltValue = 0;
+    updateTarget();
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    pointerTiltValue = 0;
+    updateTarget();
+  });
+
+  clearJarButton.addEventListener('click', () => {
+    jar.clear();
+    jarEntries = [];
+    updateJarPanel();
+  });
+
+  function drawGerald(cx, baseY, t) {
+    const bob = Math.sin(t * 2.3) * 8;
+    const bodyY = baseY + bob;
+    const flare = Math.sin(t * 5) * 0.06;
+
+    // legs / treads
+    ctx.fillStyle = '#2d3342';
+    ctx.fillRect(cx - 30, bodyY + 55, 16, 18);
+    ctx.fillRect(cx + 14, bodyY + 55, 16, 18);
+    ctx.fillStyle = '#3f4a61';
+    ctx.fillRect(cx - 33, bodyY + 71, 22, 8);
+    ctx.fillRect(cx + 11, bodyY + 71, 22, 8);
+
+    // body
+    const gradient = ctx.createLinearGradient(cx - 40, bodyY - 42, cx + 40, bodyY + 58);
+    gradient.addColorStop(0, '#5a6b8c');
+    gradient.addColorStop(1, '#2b3040');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(cx - 35, bodyY - 42, 70, 100);
+    ctx.strokeStyle = '#a6b8d8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 35, bodyY - 42, 70, 100);
+
+    // chest light
+    const light = 0.55 + Math.sin(t * 4) * 0.45;
+    ctx.fillStyle = 'rgba(255, 224, 120,' + light + ')';
+    ctx.beginPath();
+    ctx.arc(cx, bodyY + 18, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3d4350';
+    ctx.beginPath();
+    ctx.arc(cx, bodyY + 18, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // head
+    const headY = bodyY - 48;
+    ctx.fillStyle = '#6b7da0';
+    ctx.fillRect(cx - 28, headY, 56, 48);
+    ctx.fillRect(cx - 20, headY - 8, 40, 8);
+    ctx.strokeStyle = '#a6b8d8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 28, headY, 56, 48);
+
+    // visor eyes
+    ctx.fillStyle = '#1c1f29';
+    ctx.fillRect(cx - 22, headY + 14, 17, 12);
+    ctx.fillRect(cx + 5, headY + 14, 17, 12);
+    ctx.fillStyle = '#9fc8ff';
+    ctx.fillRect(cx - 19, headY + 17, 8, 5);
+    ctx.fillRect(cx + 8, headY + 17, 8, 5);
+
+    // antenna
+    ctx.fillStyle = '#a6b8d8';
+    ctx.fillRect(cx - 2, headY - 16, 4, 16);
+    ctx.fillStyle = '#ffcc66';
+    ctx.beginPath();
+    ctx.arc(cx, headY - 18, 5 + flare * 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawTippingGlow(cx, trayY, t) {
+    const intensity = Math.max(0, Math.min(1, (Math.abs(trayState.tilt) - 0.55) / 0.45));
+    if (intensity <= 0) return;
+    const radius = 70 + intensity * 40 + Math.sin(t * 20) * 4;
+    ctx.save();
+    ctx.globalAlpha = intensity * 0.9;
+    ctx.strokeStyle = '#ff6b5e';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -t * 30;
+    ctx.beginPath();
+    ctx.arc(cx, trayY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawCupHint(cupX, cupY, t, urgency) {
+    const pulse = 0.5 + Math.sin(t * 10) * 0.25;
+    const radius = 18 + urgency * 10 + pulse * 4;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 235, 120, ' + (0.5 + urgency * 0.5) + ')';
+    ctx.lineWidth = 2 + urgency * 2;
+    ctx.setLineDash([4, 6]);
+    ctx.lineDashOffset = -t * 40;
+    ctx.beginPath();
+    ctx.arc(cupX, cupY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const glow = ctx.createRadialGradient(cupX, cupY, 5, cupX, cupY, radius * 1.5);
+    glow.addColorStop(0, 'rgba(255, 235, 120, 0.25)');
+    glow.addColorStop(1, 'rgba(255, 235, 120, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cupX, cupY, radius * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTrayAndCup(cx, trayY, t) {
+    ctx.save();
+    ctx.translate(cx, trayY);
+    ctx.rotate(trayState.tilt * 0.18 + Math.sin(t * 1.8) * 0.02);
+
+    // paper tray
+    ctx.fillStyle = '#e8e1ce';
+    ctx.strokeStyle = '#c9bea2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 90, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // inner paper ridge
+    ctx.strokeStyle = '#b8ad8f';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -4, 78, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // cup based on state
+    const cup = trayState.cups[0];
+    let cupX = 0;
+    let cupY = -12;
+    if (cup.status === 'onTray') {
+      cupX = cup.x + Math.sin(t * 2.6 + trayState.tilt * 3) * 4;
+      cupY = -12 + Math.sin(t * 3.4) * 3;
+    } else if (cup.status === 'falling') {
+      cupX = cup.x;
+      cupY = -12 + cup.fallTimer * 110;
+    } else {
+      // spilled: skip drawing for now
+    }
+
+    ctx.fillStyle = '#fff3e6';
+    ctx.fillRect(cupX - 10, cupY - 4, 20, 16);
+    ctx.beginPath();
+    ctx.ellipse(cupX, cupY - 4, 10, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#d7a86b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cupX + 11, cupY + 3, 4, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+    ctx.fillStyle = '#c98f4e';
+    ctx.beginPath();
+    ctx.arc(cupX, cupY - 4, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cupX - 1, cupY - 7, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (cup.status === 'falling' && cup.fallTimer <= trayState.catchWindow) {
+      drawCupHint(cupX, cupY, t, 1);
+    } else if (cup.status === 'onTray' && Math.abs(cup.x) > trayState.trayHalfWidth * 0.7) {
+      drawCupHint(cupX, cupY, t, 0.5);
+    }
+
+    ctx.restore();
+  }
+
+  function drawArms(cx, baseY, t, trayY) {
+    ctx.save();
+    ctx.strokeStyle = '#a6b8d8';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    const bob = Math.sin(t * 2.3) * 8;
+    const bodyY = baseY + bob;
+    ctx.beginPath();
+    ctx.moveTo(cx - 30, bodyY - 20);
+    ctx.lineTo(cx - 80, trayY);
+    ctx.moveTo(cx + 30, bodyY - 20);
+    ctx.lineTo(cx + 80, trayY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTeaTable() {
+    const tableX = W * 0.88;
+    const tableY = H * 0.55;
+
+    // tabletop
+    ctx.fillStyle = '#8b6f4e';
+    ctx.fillRect(tableX - 60, tableY, 120, 12);
+    ctx.strokeStyle = '#d7c39a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tableX - 60, tableY, 120, 12);
+
+    // legs
+    ctx.fillStyle = '#5e4a32';
+    ctx.fillRect(tableX - 50, tableY + 12, 10, H - tableY - 12);
+    ctx.fillRect(tableX + 40, tableY + 12, 10, H - tableY - 12);
+
+    // decorative saucer on table
+    ctx.fillStyle = '#e8e1ce';
+    ctx.beginPath();
+    ctx.ellipse(tableX, tableY + 2, 18, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#c9bea2';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawBackground() {
+    ctx.fillStyle = '#171b28';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    for (let y = 0; y < H; y += 60) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+  }
+
+  function loop(timestamp) {
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+    const events = updateTrayState(trayState, dt);
+
+    for (const event of events) {
+      if (event.type === 'spilled') {
+        playSpillBonk();
+        addJarEntry('spill', 'Cup hit the floor — splash tragedy');
+      }
+    }
+
+    const previousWin = deliveryState.won;
+    updateDeliveryState(deliveryState, dt, trayState.cups);
+    if (deliveryState.won && !previousWin) {
+      playWinChime();
+      resetTray(trayState);
+    }
+    win = deliveryState.won;
+    lost = deliveryState.progress >= 1 && trayState.cups.every(c => c.status === 'spilled');
+
+    const t = timestamp / 1000;
+    drawBackground();
+    drawTeaTable();
+
+    const cx = W * (0.15 + deliveryState.progress * 0.65);
+    const baseY = H * 0.62;
+    const bob = Math.sin(t * 2.3) * 8;
+    const bodyY = baseY + bob;
+    const trayY = bodyY - 14;
+
+    drawArms(cx, baseY, t, trayY);
+    drawGerald(cx, baseY, t);
+    drawTrayAndCup(cx, trayY, t);
+    drawTippingGlow(cx, trayY, t);
+
+    if (win || lost) {
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff3e6';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 28px system-ui, sans-serif';
+      ctx.fillText(win ? 'Tea Delivered!' : 'Tea Undelivered!', W / 2, H * 0.25);
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.fillText("Jar's Silliest Entries:", W / 2, H * 0.35);
+      const silliest = getSilliestEntries({ entries: jarEntries.map(e => ({ type: e.type, message: e.text })) }, 3);
+      if (silliest.length === 0) {
+        ctx.fillText('(No spills yet. Suspicious.)', W / 2, H * 0.42);
+      } else {
+        silliest.forEach((entry, i) => {
+          ctx.fillText(entry.type + ': ' + entry.message, W / 2, H * 0.42 + i * 30);
+        });
+      }
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillText('tap or press R to run it back', W / 2, H * 0.62);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  updateJarPanel();
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
