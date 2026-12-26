@@ -1,30 +1,39 @@
+'use strict';
+
 export function createJarStore(storage) {
-  const KEY = 'gerald-joint-jar-v1';
-  return {
-    load() {
-      const raw = storage.getItem(KEY);
+  const STORAGE_KEY = 'gerald-joint-jar-v1';
+  const today = () => new Date().toDateString();
+
+  function load() {
+    try {
+      const raw = storage.getItem(STORAGE_KEY);
       if (!raw) return [];
-      try {
-        const data = JSON.parse(raw);
-        const today = new Date().toDateString();
-        if (data.date !== today) return [];
-        return data.entries || [];
-      } catch {
+      const data = JSON.parse(raw);
+      if (data.date !== today()) {
+        storage.removeItem(STORAGE_KEY);
         return [];
       }
-    },
-    save(entries) {
-      const today = new Date().toDateString();
-      storage.setItem(KEY, JSON.stringify({ date: today, entries }));
-    },
-    add(entry) {
-      const entries = this.load();
-      entries.push({ ...entry, timestamp: Date.now() });
-      this.save(entries);
+      return data.entries || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function save(entries) {
+    storage.setItem(STORAGE_KEY, JSON.stringify({ date: today(), entries }));
+  }
+
+  return {
+    load,
+    add({ type, text }) {
+      const entries = load();
+      entries.push({ type, text });
+      if (entries.length > 20) entries.shift();
+      save(entries);
       return entries;
     },
     clear() {
-      storage.removeItem(KEY);
+      storage.removeItem(STORAGE_KEY);
     }
   };
 }
