@@ -6,8 +6,8 @@
 <title>Gerald's Tea-Tray Tumble</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  html, body { width:100%; height:100%; overflow:hidden; background:#171b28; touch-action:none; user-select:none; -webkit-user-select:none; }
-  canvas { display:block; width:100vw; height:100vh; cursor:pointer; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#171b28; touch-action:none; user-select:none; -webkit-user-select:none; overscroll-behavior:none; }
+  canvas { display:block; position:fixed; inset:0; width:100%; height:100%; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -23,7 +23,7 @@
   let win = false;
   let audioCtx = null;
 
-  const trayState = createTrayState();
+  const trayState = createTrayState({ slideAccel: 38, friction: 2.8, tiltResponse: 7 });
   const deliveryState = createDeliveryState();
 
   function resize() {
@@ -32,8 +32,6 @@
     H = window.innerHeight;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resize();
@@ -91,14 +89,20 @@
     setTargetTilt(trayState, target);
   }
 
+  function attemptCatch() {
+    const falling = trayState.cups.find(c => c.status === 'falling');
+    if (!falling) return false;
+    const result = catchFallingCup(trayState, falling.id);
+    return result.caught;
+  }
+
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (k === 'arrowleft' || k === 'a') { keys.left = true; e.preventDefault(); }
     if (k === 'arrowright' || k === 'd') { keys.right = true; e.preventDefault(); }
     if (k === ' ') {
       e.preventDefault();
-      const result = catchFallingCup(trayState, 0);
-      if (result.caught) playCatchBlip();
+      if (attemptCatch()) playCatchBlip();
     }
     updateTarget();
   });
@@ -116,13 +120,19 @@
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
+    if (attemptCatch()) {
+      playCatchBlip();
+      pointerTiltValue = 0;
+      updateTarget();
+      return;
+    }
     pointerTilt(e.clientX);
-    const catchResult = catchFallingCup(trayState, 0);
-    if (catchResult.caught) playCatchBlip();
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') e.preventDefault();
     if (e.pressure > 0 || e.buttons > 0 || e.pointerType === 'touch') {
       pointerTilt(e.clientX);
     }
@@ -198,6 +208,46 @@
     ctx.fill();
   }
 
+  function drawTippingGlow(cx, trayY, t) {
+    const intensity = Math.max(0, Math.min(1, (Math.abs(trayState.tilt) - 0.55) / 0.45));
+    if (intensity <= 0) return;
+    const radius = 70 + intensity * 40 + Math.sin(t * 20) * 4;
+    ctx.save();
+    ctx.globalAlpha = intensity * 0.9;
+    ctx.strokeStyle = '#ff6b5e';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -t * 30;
+    ctx.beginPath();
+    ctx.arc(cx, trayY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawCupHint(cupX, cupY, t, urgency) {
+    const pulse = 0.5 + Math.sin(t * 10) * 0.25;
+    const radius = 18 + urgency * 10 + pulse * 4;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 235, 120, ' + (0.5 + urgency * 0.5) + ')';
+    ctx.lineWidth = 2 + urgency * 2;
+    ctx.setLineDash([4, 6]);
+    ctx.lineDashOffset = -t * 40;
+    ctx.beginPath();
+    ctx.arc(cupX, cupY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const glow = ctx.createRadialGradient(cupX, cupY, 5, cupX, cupY, radius * 1.5);
+    glow.addColorStop(0, 'rgba(255, 235, 120, 0.25)');
+    glow.addColorStop(1, 'rgba(255, 235, 120, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cupX, cupY, radius * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawTrayAndCup(cx, trayY, t) {
     ctx.save();
     ctx.translate(cx, trayY);
@@ -251,6 +301,12 @@
     ctx.beginPath();
     ctx.arc(cupX - 1, cupY - 7, 2, 0, Math.PI * 2);
     ctx.fill();
+
+    if (cup.status === 'falling' && cup.fallTimer <= trayState.catchWindow) {
+      drawCupHint(cupX, cupY, t, 1);
+    } else if (cup.status === 'onTray' && Math.abs(cup.x) > trayState.trayHalfWidth * 0.7) {
+      drawCupHint(cupX, cupY, t, 0.5);
+    }
 
     ctx.restore();
   }
@@ -346,6 +402,7 @@
     drawArms(cx, baseY, t, trayY);
     drawGerald(cx, baseY, t);
     drawTrayAndCup(cx, trayY, t);
+    drawTippingGlow(cx, trayY, t);
 
     if (win) {
       ctx.fillStyle = '#fff3e6';
