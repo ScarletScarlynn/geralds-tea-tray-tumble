@@ -8,31 +8,88 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { width:100%; height:100%; overflow:hidden; background:#171b28; touch-action:none; user-select:none; -webkit-user-select:none; overscroll-behavior:none; }
   canvas { display:block; position:fixed; inset:0; width:100%; height:100%; cursor:pointer; }
+  #jar-panel {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    width: 240px;
+    max-height: 45vh;
+    background: rgba(23, 27, 40, 0.92);
+    border: 1px solid rgba(166, 184, 216, 0.35);
+    border-radius: 10px;
+    padding: 10px;
+    color: #e8e1ce;
+    font: 13px/1.4 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 10;
+    pointer-events: auto;
+  }
+  #jar-panel h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #a6b8d8;
+    margin: 0 0 4px;
+  }
+  #jar-list {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  #jar-list li {
+    margin: 0 0 6px;
+    padding: 5px 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  #jar-list .catch { border-left: 3px solid #7fd4a8; }
+  #jar-list .spill { border-left: 3px solid #e58d8d; }
+  #jar-list .restart { border-left: 3px solid #d9b36c; }
+  #clear-jar {
+    background: #3f4a61;
+    color: #e8e1ce;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+  #clear-jar:hover { background: #556784; }
 </style>
 </head>
 <body>
 <canvas id='game'></canvas>
+<div id='jar-panel'>
+  <h2>Joint Jar</h2>
+  <ul id='jar-list'></ul>
+  <button id='clear-jar'>Clear today's jar</button>
+</div>
 <script type="module">
   import { createTrayState, setTargetTilt, updateTrayState, catchFallingCup, resetTray } from './src/tray-rules.js';
   import { createDeliveryState, updateDeliveryState, resetDeliveryState } from './src/delivery-rules.js';
-  import { createJarState, addEntry, getSilliestEntries } from './src/jar-rules.js';
+  import { createJarStore } from './src/jar.js';
+  import { getSilliestEntries } from './src/jar-rules.js';
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+  const jarList = document.getElementById('jar-list');
+  const clearJarButton = document.getElementById('clear-jar');
+  const jar = createJarStore(localStorage);
+  let jarEntries = jar.load();
+
   let W = 0, H = 0, dpr = 1;
   let lastTime = 0;
   let win = false;
+  let lost = false;
   let audioCtx = null;
 
   const trayState = createTrayState({ slideAccel: 38, friction: 2.8, tiltResponse: 7 });
   const deliveryState = createDeliveryState();
-  const jarState = createJarState();
-
-  function restartRound() {
-    resetDeliveryState(deliveryState);
-    resetTray(trayState);
-    addEntry(jarState, 'restart', 'restarted the tea run');
-  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -97,11 +154,62 @@
     setTargetTilt(trayState, target);
   }
 
+  function addJarEntry(type, text) {
+    jarEntries = jar.add({ type, text });
+    updateJarPanel();
+  }
+
+  function updateJarPanel() {
+    jarList.innerHTML = jarEntries.map(entry => {
+      const cls = entry.type === 'catch' ? 'catch' : entry.type === 'spill' ? 'spill' : 'restart';
+      return `<li class="${cls}">${entry.text}</li>`;
+    }).join('');
+  }
+
+  function screenTrayPosition() {
+    const cx = W * (0.15 + deliveryState.progress * 0.65);
+    const baseY = H * 0.62;
+    const bob = Math.sin(performance.now() / 1000 * 2.3) * 8;
+    const trayY = baseY + bob - 14;
+    return { cx, trayY };
+  }
+
+  function findFallingCupAt(px, py) {
+    const { cx, trayY } = screenTrayPosition();
+    const catchRadius = 60;
+    for (const cup of trayState.cups) {
+      if (cup.status !== 'falling') continue;
+      const cupScreenX = cx + cup.x;
+      const cupScreenY = trayY + (-12 + cup.fallTimer * 110);
+      const dx = cupScreenX - px;
+      const dy = cupScreenY - py;
+      if (dx * dx + dy * dy <= catchRadius * catchRadius) return cup;
+    }
+    return null;
+  }
+
   function attemptCatch() {
     const falling = trayState.cups.find(c => c.status === 'falling');
     if (!falling) return false;
     const result = catchFallingCup(trayState, falling.id);
+    if (result.caught) addJarEntry('catch', 'Caught a tumbling cup');
     return result.caught;
+  }
+
+  function attemptCatchAt(px, py) {
+    const cup = findFallingCupAt(px, py);
+    if (!cup) return false;
+    const result = catchFallingCup(trayState, cup.id);
+    if (result.caught) addJarEntry('catch', 'Caught a tumbling cup');
+    return result.caught;
+  }
+
+  function restartRound() {
+    resetTray(trayState);
+    resetDeliveryState(deliveryState);
+    win = false;
+    lost = false;
+    addJarEntry('restart', 'Restarted the tea run');
   }
 
   window.addEventListener('keydown', (e) => {
@@ -110,15 +218,11 @@
     if (k === 'arrowright' || k === 'd') { keys.right = true; e.preventDefault(); }
     if (k === ' ') {
       e.preventDefault();
-      if (attemptCatch()) {
-        playCatchBlip();
-        addEntry(jarState, 'catch', 'caught a tumbling cup');
-      }
+      if (attemptCatch()) playCatchBlip();
     }
-    if (k === 'r' && win) {
+    if (k === 'r') {
       e.preventDefault();
-      restartRound();
-      return;
+      if (win || lost) restartRound();
     }
     updateTarget();
   });
@@ -138,13 +242,15 @@
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    if (win) {
+    if (win || lost) {
       restartRound();
       return;
     }
-    if (attemptCatch()) {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    if (attemptCatchAt(px, py)) {
       playCatchBlip();
-      addEntry(jarState, 'catch', 'caught a tumbling cup');
       pointerTiltValue = 0;
       updateTarget();
       return;
@@ -167,6 +273,12 @@
   canvas.addEventListener('pointercancel', () => {
     pointerTiltValue = 0;
     updateTarget();
+  });
+
+  clearJarButton.addEventListener('click', () => {
+    jar.clear();
+    jarEntries = [];
+    updateJarPanel();
   });
 
   function drawGerald(cx, baseY, t) {
@@ -401,7 +513,7 @@
     for (const event of events) {
       if (event.type === 'spilled') {
         playSpillBonk();
-        addEntry(jarState, 'spill', 'spilled tea all over the floor');
+        addJarEntry('spill', 'Cup hit the floor — splash tragedy');
       }
     }
 
@@ -409,10 +521,10 @@
     updateDeliveryState(deliveryState, dt, trayState.cups);
     if (deliveryState.won && !previousWin) {
       playWinChime();
-      addEntry(jarState, 'win', 'delivered tea to the table');
       resetTray(trayState);
     }
     win = deliveryState.won;
+    lost = deliveryState.progress >= 1 && trayState.cups.every(c => c.status === 'spilled');
 
     const t = timestamp / 1000;
     drawBackground();
@@ -429,16 +541,16 @@
     drawTrayAndCup(cx, trayY, t);
     drawTippingGlow(cx, trayY, t);
 
-    if (win) {
+    if (win || lost) {
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#fff3e6';
       ctx.textAlign = 'center';
       ctx.font = 'bold 28px system-ui, sans-serif';
-      ctx.fillText('Tea Delivered!', W / 2, H * 0.25);
+      ctx.fillText(win ? 'Tea Delivered!' : 'Tea Undelivered!', W / 2, H * 0.25);
       ctx.font = '20px system-ui, sans-serif';
       ctx.fillText("Jar's Silliest Entries:", W / 2, H * 0.35);
-      const silliest = getSilliestEntries(jarState, 3);
+      const silliest = getSilliestEntries({ entries: jarEntries.map(e => ({ type: e.type, message: e.text })) }, 3);
       if (silliest.length === 0) {
         ctx.fillText('(No spills yet. Suspicious.)', W / 2, H * 0.42);
       } else {
@@ -453,6 +565,7 @@
     requestAnimationFrame(loop);
   }
 
+  updateJarPanel();
   lastTime = performance.now();
   requestAnimationFrame(loop);
 </script>
