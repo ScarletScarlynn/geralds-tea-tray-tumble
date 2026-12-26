@@ -26,3 +26,9 @@ test('no external scripts or network dependencies', () => {
   assert.ok(!/<script[^>]+src=/.test(html));
   assert.ok(!/https?:\/\//.test(html));
 });
+
+test('wobble juice polish hints are present', () => {
+  assert.ok(html.includes('drawTippingGlow'));
+  assert.ok(html.includes('drawCupHint'));
+  assert.ok(html.includes('overscroll-behavior:none'));
+});
