@@ -1,7 +1,7 @@
 'use strict';
 
 export function createJarStore(storage) {
-  const STORAGE_KEY = 'gerald-jar-entries';
+  const STORAGE_KEY = 'gerald-joint-jar-v1';
   const today = () => new Date().toDateString();
 
   function load() {
@@ -33,14 +33,7 @@ export function createJarStore(storage) {
       return entries;
     },
     clear() {
-      if (typeof storage.clear === 'function') {
-        storage.clear();
-      } else {
-        storage.removeItem(STORAGE_KEY);
-        if (storage.getItem(STORAGE_KEY) !== null) {
-          storage.setItem(STORAGE_KEY, null);
-        }
-      }
+      storage.removeItem(STORAGE_KEY);
     }
   };
 }
