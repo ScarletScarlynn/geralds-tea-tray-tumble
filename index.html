@@ -15,6 +15,7 @@
 <script type="module">
   import { createTrayState, setTargetTilt, updateTrayState, catchFallingCup, resetTray } from './src/tray-rules.js';
   import { createDeliveryState, updateDeliveryState, resetDeliveryState } from './src/delivery-rules.js';
+  import { createJarState, addEntry, getSilliestEntries } from './src/jar-rules.js';
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -25,6 +26,13 @@
 
   const trayState = createTrayState({ slideAccel: 38, friction: 2.8, tiltResponse: 7 });
   const deliveryState = createDeliveryState();
+  const jarState = createJarState();
+
+  function restartRound() {
+    resetDeliveryState(deliveryState);
+    resetTray(trayState);
+    addEntry(jarState, 'restart', 'restarted the tea run');
+  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -102,7 +110,15 @@
     if (k === 'arrowright' || k === 'd') { keys.right = true; e.preventDefault(); }
     if (k === ' ') {
       e.preventDefault();
-      if (attemptCatch()) playCatchBlip();
+      if (attemptCatch()) {
+        playCatchBlip();
+        addEntry(jarState, 'catch', 'caught a tumbling cup');
+      }
+    }
+    if (k === 'r' && win) {
+      e.preventDefault();
+      restartRound();
+      return;
     }
     updateTarget();
   });
@@ -122,8 +138,13 @@
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
+    if (win) {
+      restartRound();
+      return;
+    }
     if (attemptCatch()) {
       playCatchBlip();
+      addEntry(jarState, 'catch', 'caught a tumbling cup');
       pointerTiltValue = 0;
       updateTarget();
       return;
@@ -378,13 +399,17 @@
     const events = updateTrayState(trayState, dt);
 
     for (const event of events) {
-      if (event.type === 'spilled') playSpillBonk();
+      if (event.type === 'spilled') {
+        playSpillBonk();
+        addEntry(jarState, 'spill', 'spilled tea all over the floor');
+      }
     }
 
     const previousWin = deliveryState.won;
     updateDeliveryState(deliveryState, dt, trayState.cups);
     if (deliveryState.won && !previousWin) {
       playWinChime();
+      addEntry(jarState, 'win', 'delivered tea to the table');
       resetTray(trayState);
     }
     win = deliveryState.won;
@@ -405,10 +430,24 @@
     drawTippingGlow(cx, trayY, t);
 
     if (win) {
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#fff3e6';
-      ctx.font = 'bold 28px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Tea Delivered!', W / 2, 60);
+      ctx.font = 'bold 28px system-ui, sans-serif';
+      ctx.fillText('Tea Delivered!', W / 2, H * 0.25);
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.fillText("Jar's Silliest Entries:", W / 2, H * 0.35);
+      const silliest = getSilliestEntries(jarState, 3);
+      if (silliest.length === 0) {
+        ctx.fillText('(No spills yet. Suspicious.)', W / 2, H * 0.42);
+      } else {
+        silliest.forEach((entry, i) => {
+          ctx.fillText(entry.type + ': ' + entry.message, W / 2, H * 0.42 + i * 30);
+        });
+      }
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillText('tap or press R to run it back', W / 2, H * 0.62);
     }
 
     requestAnimationFrame(loop);
